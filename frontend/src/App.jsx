@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout';
 import RoleProtectedRoute from './components/RoleProtectedRoute';
 import LandingPage from './pages/LandingPage';
@@ -8,15 +9,31 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import FarmerDashboardPage from './pages/FarmerDashboardPage';
 import FarmerProfilePage from './pages/FarmerProfilePage';
+import FarmerProductsDashboardPage from './pages/FarmerProductsDashboardPage';
+import FarmerMyProductsPage from './pages/FarmerMyProductsPage';
+import FarmerAddProductPage from './pages/FarmerAddProductPage';
+import FarmerEditProductPage from './pages/FarmerEditProductPage';
+import FarmerProductDetailsPage from './pages/FarmerProductDetailsPage';
 import ConsumerDashboardPage from './pages/ConsumerDashboardPage';
+import ConsumerMarketplacePage from './pages/ConsumerMarketplacePage';
+import ConsumerProductDetailsPage from './pages/ConsumerProductDetailsPage';
 import ConsumerProfilePage from './pages/ConsumerProfilePage';
 import UnauthorizedPage from './pages/UnauthorizedPage';
 import HomePage from './pages/HomePage';
 import { ROLES } from './utils/constants';
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         {/* Full-screen authentication views */}
         <Route path="/login" element={<LoginPage />} />
@@ -34,6 +51,11 @@ export default function App() {
           <Route element={<RoleProtectedRoute allowedRoles={[ROLES.FARMER]} />}>
             <Route path="/farmer/dashboard" element={<FarmerDashboardPage />} />
             <Route path="/farmer/profile" element={<FarmerProfilePage />} />
+            <Route path="/farmer/products" element={<FarmerProductsDashboardPage />} />
+            <Route path="/farmer/products/list" element={<FarmerMyProductsPage />} />
+            <Route path="/farmer/products/new" element={<FarmerAddProductPage />} />
+            <Route path="/farmer/products/:id" element={<FarmerProductDetailsPage />} />
+            <Route path="/farmer/products/:id/edit" element={<FarmerEditProductPage />} />
           </Route>
 
           {/* Consumer-protected routes */}
@@ -41,6 +63,14 @@ export default function App() {
             <Route
               path="/consumer/dashboard"
               element={<ConsumerDashboardPage />}
+            />
+            <Route
+              path="/consumer/marketplace"
+              element={<ConsumerMarketplacePage />}
+            />
+            <Route
+              path="/consumer/marketplace/:id"
+              element={<ConsumerProductDetailsPage />}
             />
             <Route path="/consumer/profile" element={<ConsumerProfilePage />} />
           </Route>

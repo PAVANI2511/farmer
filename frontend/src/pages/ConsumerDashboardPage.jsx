@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  ArrowRight,
   ClipboardList,
   Globe2,
   LogOut,
@@ -16,16 +17,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import ProfileCompletionCard from '../components/ProfileCompletionCard';
 import { useAuth } from '../context/AuthContext';
 import { verifyConsumerAccess } from '../services/authService';
+import { fetchMarketplaceProducts } from '../services/marketplaceService';
 import { fetchConsumerProfile } from '../services/profileService';
 
 const PLACEHOLDER_MODULES = [
-  {
-    title: 'Marketplace',
-    description:
-      'Browse seasonal vegetables, fruits, and grains directly from local farmers.',
-    phase: 'Planned for upcoming phase',
-    Icon: Store,
-  },
   {
     title: 'My Orders',
     description:
@@ -48,6 +43,7 @@ export default function ConsumerDashboardPage() {
   const [accessStatus, setAccessStatus] = useState('verifying');
   const [profileData, setProfileData] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
+  const [marketCount, setMarketCount] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -70,6 +66,14 @@ export default function ConsumerDashboardPage() {
       })
       .finally(() => {
         if (active) setProfileLoading(false);
+      });
+
+    fetchMarketplaceProducts({ page: 1, page_size: 1 })
+      .then((data) => {
+        if (active) setMarketCount(data?.count ?? 0);
+      })
+      .catch(() => {
+        // Non-blocking on dashboard
       });
 
     return () => {
@@ -245,29 +249,60 @@ export default function ConsumerDashboardPage() {
         </article>
       </section>
 
-      <section className="mt-8" aria-label="Upcoming consumer modules">
+      <section className="mt-8" aria-label="Consumer marketplace and upcoming modules">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-stone-900">
-              Upcoming Marketplace Modules
+              Marketplace &amp; Modules
             </h2>
             <p className="text-sm text-stone-500">
-              Placeholder modules planned for Phase 4 and beyond.
+              Browse live farm produce now; orders and payments arrive in upcoming phases.
             </p>
           </div>
-          <span className="badge-neutral">Planned</span>
+          <span className="badge-success">Live</span>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <article className="surface-card flex flex-col justify-between border-farm-200 bg-white p-5">
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-farm-100 text-farm-700">
+                  <Store className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="badge-success">
+                  {marketCount === null
+                    ? 'Loading...'
+                    : `${marketCount} ${marketCount === 1 ? 'Product' : 'Products'} Available`}
+                </span>
+              </div>
+              <h3 className="mt-4 text-base font-semibold text-stone-900">
+                Marketplace
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
+                Browse seasonal vegetables, fruits, grains, spices, and organic
+                produce directly from verified farmers.
+              </p>
+            </div>
+            <div className="mt-5">
+              <Link to="/consumer/marketplace" className="btn-primary">
+                Browse Marketplace
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </article>
+
           {PLACEHOLDER_MODULES.map(({ title, description, phase, Icon }) => (
             <article
               key={title}
               className="surface-card flex flex-col justify-between border-dashed border-stone-300 bg-white/90 p-5"
             >
               <div>
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-earth-100 text-earth-800">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-earth-100 text-earth-800">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="badge-neutral">Planned</span>
+                </div>
                 <h3 className="mt-4 text-base font-semibold text-stone-900">
                   {title}
                 </h3>

@@ -8,6 +8,7 @@ urlpatterns = [
     path('api/', include('core.urls')),
     path('api/auth/', include('accounts.urls')),
     path('api/profile/', include('accounts.profile_urls')),
+    path('api/products/', include('products.urls')),
 ]
 
 if settings.DEBUG:

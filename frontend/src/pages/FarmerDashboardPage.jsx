@@ -8,6 +8,7 @@ import {
   Package,
   Pencil,
   Phone,
+  Plus,
   ShieldCheck,
   Tractor,
   UserCircle2,
@@ -16,24 +17,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import ProfileCompletionCard from '../components/ProfileCompletionCard';
 import { useAuth } from '../context/AuthContext';
 import { verifyFarmerAccess } from '../services/authService';
+import { fetchFarmerProductSummary } from '../services/productService';
 import { fetchFarmerProfile } from '../services/profileService';
-
-const PLACEHOLDER_MODULES = [
-  {
-    title: 'Product Listings',
-    description:
-      'Add fresh crops, harvest dates, quantities, and direct farm pricing.',
-    phase: 'Planned for upcoming phase',
-    Icon: Package,
-  },
-  {
-    title: 'Orders Management',
-    description:
-      'Track incoming consumer orders, fulfillment progress, and payouts.',
-    phase: 'Planned for upcoming phase',
-    Icon: ClipboardList,
-  },
-];
 
 function getInitials(name = '') {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -48,6 +33,7 @@ export default function FarmerDashboardPage() {
   const [accessStatus, setAccessStatus] = useState('verifying');
   const [profileData, setProfileData] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
+  const [productStats, setProductStats] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -70,6 +56,14 @@ export default function FarmerDashboardPage() {
       })
       .finally(() => {
         if (active) setProfileLoading(false);
+      });
+
+    fetchFarmerProductSummary()
+      .then((data) => {
+        if (active) setProductStats(data.stats);
+      })
+      .catch(() => {
+        // Non-blocking on dashboard
       });
 
     return () => {
@@ -237,39 +231,82 @@ export default function FarmerDashboardPage() {
         </article>
       </section>
 
-      <section className="mt-8" aria-label="Upcoming farmer modules">
+      <section className="mt-8" aria-label="Farmer workspace modules">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-stone-900">
-              Upcoming Marketplace Modules
+              Marketplace Modules
             </h2>
             <p className="text-sm text-stone-500">
-              Placeholder modules planned for Phase 4 and beyond.
+              Manage your active listings and prepare for upcoming order tools.
             </p>
           </div>
-          <span className="badge-neutral">Planned</span>
+          <span className="badge-success">Phase 4 Active</span>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {PLACEHOLDER_MODULES.map(({ title, description, phase, Icon }) => (
-            <article
-              key={title}
-              className="surface-card flex flex-col justify-between border-dashed border-stone-300 bg-white/90 p-5"
-            >
-              <div>
+          {/* Active Phase 4 Product Listings Card */}
+          <article className="surface-card flex flex-col justify-between border-farm-200 p-5">
+            <div>
+              <div className="flex items-start justify-between gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-farm-100 text-farm-700">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <Package className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 text-base font-semibold text-stone-900">
-                  {title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
-                  {description}
-                </p>
+                <span className="badge-success">Active</span>
               </div>
-              <p className="mt-4 text-xs font-medium text-stone-500">{phase}</p>
-            </article>
-          ))}
+              <h3 className="mt-4 text-base font-semibold text-stone-900">
+                Product Listings
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
+                Add fresh crops, manage pricing, update stock quantities, and
+                activate or deactivate your listings.
+              </p>
+
+              {productStats && (
+                <div className="mt-4 flex flex-wrap gap-3 text-xs font-semibold text-stone-700">
+                  <span className="rounded-lg bg-stone-100 px-2.5 py-1">
+                    Total: {productStats.total_products}
+                  </span>
+                  <span className="rounded-lg bg-farm-50 px-2.5 py-1 text-farm-800">
+                    Active: {productStats.active_products}
+                  </span>
+                  {productStats.out_of_stock_products > 0 && (
+                    <span className="rounded-lg bg-red-50 px-2.5 py-1 text-red-700">
+                      Out of stock: {productStats.out_of_stock_products}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Link to="/farmer/products" className="btn-secondary px-3.5 py-2 text-xs sm:text-sm">
+                Manage Products
+              </Link>
+              <Link to="/farmer/products/new" className="btn-primary px-3.5 py-2 text-xs sm:text-sm">
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Add Product
+              </Link>
+            </div>
+          </article>
+
+          {/* Planned Orders Module */}
+          <article className="surface-card flex flex-col justify-between border-dashed border-stone-300 bg-white/90 p-5">
+            <div>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-stone-100 text-stone-600">
+                <ClipboardList className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h3 className="mt-4 text-base font-semibold text-stone-900">
+                Orders Management
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
+                Track incoming consumer orders, fulfillment progress, and payouts.
+              </p>
+            </div>
+            <p className="mt-4 text-xs font-medium text-stone-500">
+              Planned for upcoming phase
+            </p>
+          </article>
         </div>
       </section>
     </div>
