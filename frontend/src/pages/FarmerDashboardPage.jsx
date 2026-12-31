@@ -47,6 +47,7 @@ export default function FarmerDashboardPage() {
   const navigate = useNavigate();
   const [accessStatus, setAccessStatus] = useState('verifying');
   const [profileData, setProfileData] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -66,6 +67,9 @@ export default function FarmerDashboardPage() {
       })
       .catch(() => {
         // Non-blocking on dashboard
+      })
+      .finally(() => {
+        if (active) setProfileLoading(false);
       });
 
     return () => {
@@ -161,22 +165,34 @@ export default function FarmerDashboardPage() {
       {/* Profile Summary & Completion */}
       <section className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <ProfileCompletionCard
-            completion={completion}
-            compact
-            action={
-              <div className="flex flex-wrap gap-2">
-                {!isComplete && (
-                  <Link to="/farmer/profile?edit=true" className="btn-primary px-3.5 py-2 text-xs sm:text-sm">
-                    Complete Profile
+          {profileLoading ? (
+            <div
+              role="status"
+              aria-label="Loading profile completion"
+              className="surface-card animate-pulse p-5"
+            >
+              <div className="h-5 w-48 rounded bg-stone-200" />
+              <div className="mt-2 h-3.5 w-72 max-w-full rounded bg-stone-100" />
+              <div className="mt-4 h-2.5 w-full rounded-full bg-stone-200" />
+            </div>
+          ) : (
+            <ProfileCompletionCard
+              completion={completion}
+              compact
+              action={
+                <div className="flex flex-wrap gap-2">
+                  {!isComplete && (
+                    <Link to="/farmer/profile?edit=true" className="btn-primary px-3.5 py-2 text-xs sm:text-sm">
+                      Complete Profile
+                    </Link>
+                  )}
+                  <Link to="/farmer/profile" className="btn-secondary px-3.5 py-2 text-xs sm:text-sm">
+                    View Profile
                   </Link>
-                )}
-                <Link to="/farmer/profile" className="btn-secondary px-3.5 py-2 text-xs sm:text-sm">
-                  View Profile
-                </Link>
-              </div>
-            }
-          />
+                </div>
+              }
+            />
+          )}
         </div>
 
         <article className="surface-card flex flex-col justify-between p-5 lg:col-span-5">
@@ -195,20 +211,28 @@ export default function FarmerDashboardPage() {
               </Link>
             </div>
 
-            <div className="mt-3 space-y-2 text-sm text-stone-700">
-              <p>
-                <span className="font-medium text-stone-500">Farm:</span>{' '}
-                {farm?.farm_name || 'Not added yet'}
-              </p>
-              <p>
-                <span className="font-medium text-stone-500">Method:</span>{' '}
-                {farm?.farming_method_label || 'Not selected'}
-              </p>
-              <p className="flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-stone-400" aria-hidden="true" />
-                <span>{locationText || 'Location not added yet'}</span>
-              </p>
-            </div>
+            {profileLoading ? (
+              <div className="mt-3 animate-pulse space-y-2.5">
+                <div className="h-4 w-44 rounded bg-stone-200" />
+                <div className="h-4 w-32 rounded bg-stone-100" />
+                <div className="h-4 w-52 rounded bg-stone-100" />
+              </div>
+            ) : (
+              <div className="mt-3 space-y-2 text-sm text-stone-700">
+                <p>
+                  <span className="font-medium text-stone-500">Farm:</span>{' '}
+                  {farm?.farm_name || 'Not added yet'}
+                </p>
+                <p>
+                  <span className="font-medium text-stone-500">Method:</span>{' '}
+                  {farm?.farming_method_label || 'Not selected'}
+                </p>
+                <p className="flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-stone-400" aria-hidden="true" />
+                  <span>{locationText || 'Location not added yet'}</span>
+                </p>
+              </div>
+            )}
           </div>
         </article>
       </section>

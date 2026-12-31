@@ -45,6 +45,23 @@ export async function verifyConsumerAccess() {
   return response.data;
 }
 
+export async function requestPasswordReset(email) {
+  const response = await api.post('/api/auth/password-reset/request/', { email });
+  return response.data;
+}
+
+export async function validatePasswordResetToken(uid, token) {
+  const response = await api.get('/api/auth/password-reset/validate/', {
+    params: { uid, token },
+  });
+  return response.data;
+}
+
+export async function confirmPasswordReset(payload) {
+  const response = await api.post('/api/auth/password-reset/confirm/', payload);
+  return response.data;
+}
+
 /**
  * Extracts user-friendly field errors and a summary message from a DRF error response.
  */

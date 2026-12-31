@@ -26,6 +26,13 @@
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* Hide browser built-in password reveal/clear icons (e.g. Microsoft Edge)
+   so only the custom accessible PasswordInput toggle button is displayed. */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
 /* Reusable utility classes built on Tailwind conventions */
 @layer components {
   .surface-card {

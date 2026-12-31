@@ -4,6 +4,8 @@ import RoleProtectedRoute from './components/RoleProtectedRoute';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import FarmerDashboardPage from './pages/FarmerDashboardPage';
 import FarmerProfilePage from './pages/FarmerProfilePage';
 import ConsumerDashboardPage from './pages/ConsumerDashboardPage';
@@ -19,6 +21,8 @@ export default function App() {
         {/* Full-screen authentication views */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         {/* Standard layout views */}
         <Route element={<MainLayout />}>

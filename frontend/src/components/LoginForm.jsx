@@ -1,21 +1,33 @@
 import { useRef, useState } from 'react';
-import { AlertCircle, Loader2, LogIn, Mail } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, LogIn, Mail } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import FormInput from './FormInput';
 import PasswordInput from './PasswordInput';
 import { parseApiErrors } from '../services/authService';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function LoginForm({ onSubmit, initialNotice }) {
-  const [formData, setFormData] = useState({ email: '', password: '' });
+export default function LoginForm({
+  onSubmit,
+  initialNotice,
+  initialNoticeTone = 'warning',
+}) {
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+    remember_me: false,
+  });
   const [fieldErrors, setFieldErrors] = useState({});
   const [generalError, setGeneralError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
 
   const handleChange = (event) => {
-    const { name, value } = event.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = event.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }));
     if (fieldErrors[name]) {
       setFieldErrors((prev) => ({ ...prev, [name]: '' }));
     }
@@ -50,6 +62,7 @@ export default function LoginForm({ onSubmit, initialNotice }) {
       await onSubmit({
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
+        remember_me: Boolean(formData.remember_me),
       });
     } catch (error) {
       const parsed = parseApiErrors(error);
@@ -61,14 +74,30 @@ export default function LoginForm({ onSubmit, initialNotice }) {
     }
   };
 
+  const isSuccessNotice = initialNoticeTone === 'success';
+
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {initialNotice && !generalError && (
         <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-900"
+          role={isSuccessNotice ? 'status' : 'alert'}
+          className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm ${
+            isSuccessNotice
+              ? 'border-farm-200 bg-farm-50 text-farm-900'
+              : 'border-amber-200 bg-amber-50 text-amber-900'
+          }`}
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+          {isSuccessNotice ? (
+            <CheckCircle2
+              className="mt-0.5 h-4 w-4 shrink-0 text-farm-700"
+              aria-hidden="true"
+            />
+          ) : (
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+              aria-hidden="true"
+            />
+          )}
           <span>{initialNotice}</span>
         </div>
       )}
@@ -110,6 +139,32 @@ export default function LoginForm({ onSubmit, initialNotice }) {
         onChange={handleChange}
         error={fieldErrors.password}
       />
+
+      {/* Remember Me & Forgot Password */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <label
+          htmlFor="remember-me"
+          className="inline-flex cursor-pointer select-none items-center gap-2 text-sm text-stone-700"
+        >
+          <input
+            id="remember-me"
+            name="remember_me"
+            type="checkbox"
+            checked={Boolean(formData.remember_me)}
+            onChange={handleChange}
+            disabled={submitting}
+            className="h-4 w-4 rounded border-stone-300 text-farm-700 focus:ring-2 focus:ring-farm-500"
+          />
+          <span>Remember me</span>
+        </label>
+
+        <Link
+          to="/forgot-password"
+          className="text-sm font-semibold text-farm-700 transition hover:text-farm-800 hover:underline focus:outline-none focus:ring-2 focus:ring-farm-500 focus:ring-offset-1 rounded"
+        >
+          Forgot Password?
+        </Link>
+      </div>
 
       <button
         type="submit"

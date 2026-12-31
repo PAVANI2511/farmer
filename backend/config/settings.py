@@ -129,6 +129,8 @@ REST_FRAMEWORK = {
         'auth_register': os.getenv('THROTTLE_AUTH_REGISTER', '5/min'),
         'auth_refresh': os.getenv('THROTTLE_AUTH_REFRESH', '30/min'),
         'auth_logout': os.getenv('THROTTLE_AUTH_LOGOUT', '20/min'),
+        'auth_password_reset': os.getenv('THROTTLE_AUTH_PASSWORD_RESET', '5/min'),
+        'auth_password_reset_confirm': os.getenv('THROTTLE_AUTH_PASSWORD_RESET_CONFIRM', '10/min'),
     },
 }
 
@@ -155,6 +157,13 @@ JWT_COOKIE_NAME = os.getenv('JWT_COOKIE_NAME', 'refresh_token')
 JWT_COOKIE_SECURE = os.getenv('JWT_COOKIE_SECURE', 'False').lower() in ('true', '1', 'yes')
 JWT_COOKIE_SAMESITE = os.getenv('JWT_COOKIE_SAMESITE', 'Lax')
 JWT_COOKIE_PATH = '/api/auth/'
+JWT_REMEMBER_ME_DAYS = int(os.getenv('JWT_REMEMBER_ME_DAYS', '30'))
+
+# Frontend base URL for password reset links
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
+
+# Password reset token expiration (seconds; default 1 hour)
+PASSWORD_RESET_TIMEOUT = int(os.getenv('PASSWORD_RESET_TIMEOUT_SECONDS', '3600'))
 
 # CORS & CSRF settings for local React development server
 CORS_ALLOWED_ORIGINS = get_env_list(
@@ -220,11 +229,42 @@ MEDIA_ROOT = BASE_DIR / 'media'
 PROFILE_PHOTO_MAX_BYTES = 5 * 1024 * 1024  # 5 MB
 
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+# Email configuration via Django 6.1 MAILERS (defaults to console backend locally).
+# Supports standard SMTP (EMAIL_HOST*) or Mailjet SMTP (MAILJET_API_KEY / MAILJET_SECRET_KEY).
+_mailjet_api_key = os.getenv('MAILJET_API_KEY', '').strip()
+_mailjet_secret_key = os.getenv('MAILJET_SECRET_KEY', '').strip()
+_mailjet_sender_email = os.getenv('MAILJET_SENDER_EMAIL', '').strip()
+_mailjet_sender_name = os.getenv('MAILJET_SENDER_NAME', 'Farmer Marketplace').strip()
+
+_default_email_backend = (
+    'django.core.mail.backends.smtp.EmailBackend'
+    if (_mailjet_api_key and _mailjet_secret_key)
+    else 'django.core.mail.backends.console.EmailBackend'
+)
+_email_backend = os.getenv('EMAIL_BACKEND', _default_email_backend)
+_mailer_config = {'BACKEND': _email_backend}
+
+if 'smtp' in _email_backend.lower():
+    _smtp_host = os.getenv('EMAIL_HOST', '') or (
+        'in-v3.mailjet.com' if (_mailjet_api_key and _mailjet_secret_key) else ''
+    )
+    _smtp_user = os.getenv('EMAIL_HOST_USER', '') or _mailjet_api_key
+    _smtp_pass = os.getenv('EMAIL_HOST_PASSWORD', '') or _mailjet_secret_key
+    _mailer_config['OPTIONS'] = {
+        'host': _smtp_host,
+        'port': int(os.getenv('EMAIL_PORT', '587')),
+        'use_tls': os.getenv('EMAIL_USE_TLS', 'True').lower() in ('true', '1', 'yes'),
+        'username': _smtp_user,
+        'password': _smtp_pass,
+        'timeout': int(os.getenv('EMAIL_TIMEOUT', '10')),
+    }
 
 MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
+    'default': _mailer_config,
 }
+_default_from = (
+    f'{_mailjet_sender_name} <{_mailjet_sender_email}>'
+    if _mailjet_sender_email
+    else 'Farmer Marketplace <noreply@farmermarketplace.local>'
+)
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', _default_from)

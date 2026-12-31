@@ -18,6 +18,10 @@ export default function LoginPage() {
     return <Navigate to={getDashboardPathForRole(user?.role)} replace />;
   }
 
+  const resetSuccess = location.state?.resetSuccess;
+  const notice = resetSuccess || sessionMessage;
+  const noticeTone = resetSuccess ? 'success' : 'warning';
+
   const handleLogin = async (credentials) => {
     const authenticatedUser = await login(credentials);
     const defaultPath = getDashboardPathForRole(authenticatedUser.role);
@@ -49,7 +53,11 @@ export default function LoginPage() {
         </>
       }
     >
-      <LoginForm onSubmit={handleLogin} initialNotice={sessionMessage} />
+      <LoginForm
+        onSubmit={handleLogin}
+        initialNotice={notice}
+        initialNoticeTone={noticeTone}
+      />
     </AuthLayout>
   );
 }

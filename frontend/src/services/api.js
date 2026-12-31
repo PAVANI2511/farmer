@@ -14,6 +14,7 @@ const SKIP_REFRESH_PATHS = [
   '/api/auth/token/refresh/',
   '/api/auth/logout/',
   '/api/auth/csrf/',
+  '/api/auth/password-reset/',
   '/api/health/',
 ];
 
@@ -86,6 +87,7 @@ const SKIP_AUTH_HEADER_PATHS = [
   '/api/auth/token/refresh/',
   '/api/auth/logout/',
   '/api/auth/csrf/',
+  '/api/auth/password-reset/',
   '/api/health/',
 ];
 

@@ -195,6 +195,7 @@ class LoginSerializer(serializers.Serializer):
             'blank': 'Password cannot be empty.',
         },
     )
+    remember_me = serializers.BooleanField(required=False, default=False)
 
     def validate(self, attrs):
         email = attrs.get('email', '').strip().lower()
@@ -224,4 +225,69 @@ class LoginSerializer(serializers.Serializer):
 
         attrs['user'] = user
         attrs['profile'] = profile
+        attrs['remember_me'] = bool(attrs.get('remember_me', False))
+        return attrs
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField(
+        max_length=150,
+        error_messages={
+            'required': 'Email address is required.',
+            'blank': 'Email address cannot be empty.',
+            'invalid': 'Enter a valid email address.',
+        },
+    )
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    uid = serializers.CharField(
+        error_messages={
+            'required': 'Reset link identifier is missing.',
+            'blank': 'Reset link identifier is missing.',
+        },
+    )
+    token = serializers.CharField(
+        error_messages={
+            'required': 'Reset link token is missing.',
+            'blank': 'Reset link token is missing.',
+        },
+    )
+    new_password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+        style={'input_type': 'password'},
+        error_messages={
+            'required': 'New password is required.',
+            'blank': 'New password cannot be empty.',
+        },
+    )
+    confirm_password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+        style={'input_type': 'password'},
+        error_messages={
+            'required': 'Please confirm your new password.',
+            'blank': 'Confirm password cannot be empty.',
+        },
+    )
+
+    def validate(self, attrs):
+        new_password = attrs.get('new_password', '')
+        confirm_password = attrs.get('confirm_password', '')
+
+        if new_password != confirm_password:
+            raise serializers.ValidationError(
+                {'confirm_password': ['New password and confirm password do not match.']}
+            )
+
+        user = self.context.get('user')
+        try:
+            validate_password(new_password, user=user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({'new_password': list(exc.messages)})
+
         return attrs
