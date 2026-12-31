@@ -302,3 +302,131 @@ class RememberMeAndPasswordResetTests(TestCase):
             )
             statuses.append(resp.status_code)
         self.assertIn(status.HTTP_429_TOO_MANY_REQUESTS, statuses)
+
+    def test_reset_link_expires_at_30_minutes_without_waiting(self):
+        from datetime import datetime, timezone
+        from unittest.mock import patch
+        from django.contrib.auth.tokens import default_token_generator
+
+        self.assertEqual(settings.PASSWORD_RESET_TIMEOUT, 1800)
+
+        self.client.post(self.reset_request_url, {'email': self.consumer_email}, format='json')
+        self.assertIn('valid for 30 minutes', mail.outbox[0].body)
+        uid, token = _extract_uid_token(mail.outbox[0].body)
+
+        base_now = default_token_generator._now()
+
+        # At 29 minutes (1740s): token MUST still be valid
+        with patch.object(
+            default_token_generator,
+            '_now',
+            return_value=base_now.replace() + __import__('datetime').timedelta(minutes=29),
+        ):
+            ok_resp = self.client.get(self.reset_validate_url, {'uid': uid, 'token': token})
+            self.assertEqual(ok_resp.status_code, status.HTTP_200_OK)
+            self.assertTrue(ok_resp.data['valid'])
+
+        # At 31 minutes (1860s): token MUST be rejected as expired
+        with patch.object(
+            default_token_generator,
+            '_now',
+            return_value=base_now.replace() + __import__('datetime').timedelta(minutes=31),
+        ):
+            exp_val = self.client.get(self.reset_validate_url, {'uid': uid, 'token': token})
+            self.assertEqual(exp_val.status_code, status.HTTP_400_BAD_REQUEST)
+            exp_confirm = self.client.post(
+                self.reset_confirm_url,
+                {
+                    'uid': uid,
+                    'token': token,
+                    'new_password': 'LateConsumerPass@2027',
+                    'confirm_password': 'LateConsumerPass@2027',
+                },
+                format='json',
+            )
+            self.assertEqual(exp_confirm.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_cross_account_token_and_host_header_spoofing_blocked(self):
+        from django.utils.encoding import force_bytes
+        from django.utils.http import urlsafe_base64_encode
+
+        # Request reset for Farmer, attempt to use Farmer's token with Consumer's uid
+        self.client.post(
+            self.reset_request_url,
+            {'email': self.farmer_email},
+            format='json',
+            HTTP_HOST='evil-attacker.example.com',
+        )
+        # Even if host header is spoofed, reset link must use trusted FRONTEND_URL
+        # (Django rejects disallowed hosts via ALLOWED_HOSTS, or if allowed uses FRONTEND_URL)
+        self.assertEqual(len(mail.outbox), 0)  # DisallowedHost blocked by ALLOWED_HOSTS
+
+        self.client.post(self.reset_request_url, {'email': self.farmer_email}, format='json')
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn(f'{settings.FRONTEND_URL}/reset-password?uid=', mail.outbox[0].body)
+        _, farmer_token = _extract_uid_token(mail.outbox[0].body)
+
+        consumer = User.objects.get(email=self.consumer_email)
+        consumer_uid = urlsafe_base64_encode(force_bytes(consumer.pk))
+        spoof_resp = self.client.post(
+            self.reset_confirm_url,
+            {
+                'uid': consumer_uid,
+                'token': farmer_token,
+                'new_password': 'HijackedPassword@2027',
+                'confirm_password': 'HijackedPassword@2027',
+            },
+            format='json',
+        )
+        self.assertEqual(spoof_resp.status_code, status.HTTP_400_BAD_REQUEST)
+        consumer.refresh_from_db()
+        self.assertTrue(consumer.check_password(self.consumer_password))
+
+    def test_consumer_password_reset_flow_and_session_invalidation(self):
+        login_resp = self.client.post(
+            self.login_url,
+            {
+                'email': self.consumer_email,
+                'password': self.consumer_password,
+                'remember_me': True,
+            },
+            format='json',
+        )
+        old_refresh = login_resp.cookies[settings.JWT_COOKIE_NAME].value
+
+        self.client.post(self.reset_request_url, {'email': self.consumer_email}, format='json')
+        uid, token = _extract_uid_token(mail.outbox[0].body)
+
+        new_pw = 'FreshBuyerPass@2027'
+        resp = self.client.post(
+            self.reset_confirm_url,
+            {
+                'uid': uid,
+                'token': token,
+                'new_password': new_pw,
+                'confirm_password': new_pw,
+            },
+            format='json',
+        )
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+
+        # Old refresh invalidated, old password rejected, new password accepted
+        old_client = APIClient()
+        old_client.cookies[settings.JWT_COOKIE_NAME] = old_refresh
+        self.assertEqual(old_client.post(self.refresh_url).status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(
+            self.client.post(
+                self.login_url,
+                {'email': self.consumer_email, 'password': self.consumer_password},
+                format='json',
+            ).status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+        self.assertEqual(
+            self.client.post(
+                self.login_url,
+                {'email': self.consumer_email, 'password': new_pw},
+                format='json',
+            ).status_code,
+            status.HTTP_200_OK,
+        )

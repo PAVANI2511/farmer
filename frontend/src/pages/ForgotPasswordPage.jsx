@@ -54,13 +54,15 @@ export default function ForgotPasswordPage() {
       title="Forgot password?"
       subtitle="Enter your registered email address and we'll send you a secure, single-use reset link."
       footer={
-        <Link
-          to="/login"
-          className="inline-flex items-center gap-1.5 font-semibold text-farm-700 transition hover:text-farm-800 hover:underline"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to Log In
-        </Link>
+        confirmation ? null : (
+          <Link
+            to="/login"
+            className="inline-flex items-center gap-1.5 font-semibold text-farm-700 transition hover:text-farm-800 hover:underline"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to Log In
+          </Link>
+        )
       }
     >
       {confirmation ? (
@@ -80,8 +82,7 @@ export default function ForgotPasswordPage() {
           </div>
 
           <p className="text-xs leading-relaxed text-stone-500">
-            Didn&apos;t receive the link? Wait a moment and check your spam folder.
-            For local development, reset links are printed to the Django backend console.
+            Didn&apos;t receive the link? Wait a moment and check your spam or junk folder.
           </p>
 
           <Link to="/login" className="btn-primary w-full py-3">

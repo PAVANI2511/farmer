@@ -162,8 +162,8 @@ JWT_REMEMBER_ME_DAYS = int(os.getenv('JWT_REMEMBER_ME_DAYS', '30'))
 # Frontend base URL for password reset links
 FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
 
-# Password reset token expiration (seconds; default 1 hour)
-PASSWORD_RESET_TIMEOUT = int(os.getenv('PASSWORD_RESET_TIMEOUT_SECONDS', '3600'))
+# Password reset token expiration (seconds; default 30 minutes = 1800s)
+PASSWORD_RESET_TIMEOUT = int(os.getenv('PASSWORD_RESET_TIMEOUT_SECONDS', '1800'))
 
 # CORS & CSRF settings for local React development server
 CORS_ALLOWED_ORIGINS = get_env_list(
