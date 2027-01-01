@@ -14,6 +14,8 @@ from rest_framework.views import APIView
 
 from accounts.models import UserProfile
 from accounts.permissions import IsConsumer, IsFarmer
+from translations.models import TranslationCache
+from translations.services import invalidate_product_translations
 
 from .models import Category, Product
 from .permissions import IsProductOwner
@@ -42,6 +44,8 @@ PRODUCT_ALLOWED_FIELDS = {
     'harvest_date',
     'is_organic',
     'is_active',
+    'is_negotiable',
+    'source_language',
 }
 
 LOW_STOCK_THRESHOLD = Decimal('5.00')
@@ -177,6 +181,7 @@ class FarmerProductDetailView(APIView):
         remove_image = validated.pop('remove_image', False)
         safe_ext = serializer.context.get('validated_image_ext', '.jpg')
         old_image_name = product.image.name if product.image else None
+        old_translatable = (product.name, product.description, product.source_language)
 
         with transaction.atomic():
             for field, value in validated.items():
@@ -192,6 +197,9 @@ class FarmerProductDetailView(APIView):
                 product.image = None
 
             product.save()
+
+        if (product.name, product.description, product.source_language) != old_translatable:
+            invalidate_product_translations(product.id)
 
         # Safely clean up old file if replaced or removed
         if old_image_name and old_image_name != (product.image.name if product.image else None):
@@ -216,6 +224,7 @@ class FarmerProductDetailView(APIView):
         image_field = product.image
         if image_field and image_field.name:
             delete_product_image_file(image_field)
+        invalidate_product_translations(product.id)
         product.delete()
         return Response(
             {'message': 'Product deleted successfully.'},
@@ -330,16 +339,24 @@ class ConsumerMarketplaceListView(APIView):
         errors = {}
         qs = _marketplace_base_queryset()
 
-        # Search query (case-insensitive across name, category, description, farmer name)
+        # Search query (case-insensitive across original fields + cached translated product names/descriptions)
         q = (params.get('q') or '').strip()
         if len(q) > 100:
             errors['q'] = ['Search query cannot exceed 100 characters.']
         elif q:
+            cached_product_ids = list(
+                TranslationCache.objects.filter(
+                    resource_type=TranslationCache.ResourceType.PRODUCT,
+                    field_name__in=['name', 'description'],
+                    translated_text__icontains=q,
+                ).values_list('resource_id', flat=True)
+            )
             qs = qs.filter(
                 Q(name__icontains=q)
                 | Q(category__name__icontains=q)
                 | Q(description__icontains=q)
                 | Q(farmer__profile__full_name__icontains=q)
+                | Q(id__in=cached_product_ids)
             )
 
         # Category filter (accepts active category id or slug)

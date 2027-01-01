@@ -25,6 +25,16 @@ class LanguagePreference(models.TextChoices):
     ODIA = 'or', 'Odia'
     ASSAMESE = 'as', 'Assamese'
     URDU = 'ur', 'Urdu'
+    SANSKRIT = 'sa', 'Sanskrit'
+    NEPALI = 'ne', 'Nepali'
+    KONKANI = 'kok', 'Konkani'
+    KASHMIRI = 'ks', 'Kashmiri'
+    SINDHI = 'sd', 'Sindhi'
+    MAITHILI = 'mai', 'Maithili'
+    SANTALI = 'sat', 'Santali'
+    MANIPURI = 'mni', 'Manipuri'
+    BODO = 'brx', 'Bodo'
+    DOGRI = 'doi', 'Dogri'
 
 
 PRODUCT_CATEGORY_CHOICES = [

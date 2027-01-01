@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ClipboardList,
   Globe2,
+  Handshake,
   LogOut,
   Mail,
   MapPin,
@@ -16,19 +17,12 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import ProfileCompletionCard from '../components/ProfileCompletionCard';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { verifyConsumerAccess } from '../services/authService';
 import { fetchMarketplaceProducts } from '../services/marketplaceService';
 import { fetchConsumerProfile } from '../services/profileService';
 
-const PLACEHOLDER_MODULES = [
-  {
-    title: 'My Orders',
-    description:
-      'View active purchases, delivery updates, and past order history.',
-    phase: 'Planned for upcoming phase',
-    Icon: ClipboardList,
-  },
-];
+const PLACEHOLDER_MODULES = [];
 
 function getInitials(name = '') {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -39,6 +33,7 @@ function getInitials(name = '') {
 
 export default function ConsumerDashboardPage() {
   const { user, logout, updateUserSummary } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [accessStatus, setAccessStatus] = useState('verifying');
   const [profileData, setProfileData] = useState(null);
@@ -120,10 +115,10 @@ export default function ConsumerDashboardPage() {
             <div>
               <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-farm-50">
                 <ShoppingBasket className="h-3.5 w-3.5" aria-hidden="true" />
-                Role: Consumer
+                {t('dash.roleConsumer')}
               </span>
               <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-                Welcome, {displayUser?.full_name}
+                {t('dash.welcome', { name: displayUser?.full_name || '' })}
               </h1>
               <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-farm-100/95">
                 <span className="inline-flex items-center gap-1.5">
@@ -150,7 +145,7 @@ export default function ConsumerDashboardPage() {
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-farm-900 shadow-sm transition hover:bg-farm-50"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            Logout
+            {t('nav.logout')}
           </button>
         </div>
 
@@ -158,10 +153,10 @@ export default function ConsumerDashboardPage() {
           <ShieldCheck className="h-4 w-4 text-farm-200" aria-hidden="true" />
           <span>
             {accessStatus === 'verified'
-              ? 'Backend CONSUMER role permission verified.'
+              ? t('dash.consumerVerified')
               : accessStatus === 'error'
-              ? 'Could not confirm backend role status.'
-              : 'Verifying backend CONSUMER permissions...'}
+              ? t('dash.roleError')
+              : t('dash.verifyingRole')}
           </span>
         </div>
       </section>
@@ -190,14 +185,14 @@ export default function ConsumerDashboardPage() {
                       to="/consumer/profile?edit=true"
                       className="btn-primary px-3.5 py-2 text-xs sm:text-sm"
                     >
-                      Complete Profile
+                      {t('dash.completeProfile')}
                     </Link>
                   )}
                   <Link
                     to="/consumer/profile"
                     className="btn-secondary px-3.5 py-2 text-xs sm:text-sm"
                   >
-                    View Profile
+                    {t('dash.viewProfile')}
                   </Link>
                 </div>
               }
@@ -210,14 +205,14 @@ export default function ConsumerDashboardPage() {
             <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-stone-900 sm:text-base">
                 <UserCircle2 className="h-4.5 w-4.5 text-farm-700" aria-hidden="true" />
-                Delivery Summary
+                {t('dash.deliverySummary')}
               </h2>
               <Link
                 to="/consumer/profile?edit=true"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-farm-700 hover:text-farm-800 hover:underline"
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                Edit Profile
+                {t('dash.editProfile')}
               </Link>
             </div>
 
@@ -256,7 +251,7 @@ export default function ConsumerDashboardPage() {
               Marketplace &amp; Modules
             </h2>
             <p className="text-sm text-stone-500">
-              Browse live farm produce now; orders and payments arrive in upcoming phases.
+              Browse live farm produce, negotiate prices, and track your orders.
             </p>
           </div>
           <span className="badge-success">Live</span>
@@ -276,7 +271,7 @@ export default function ConsumerDashboardPage() {
                 </span>
               </div>
               <h3 className="mt-4 text-base font-semibold text-stone-900">
-                Marketplace
+                {t('nav.marketplace')}
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
                 Browse seasonal vegetables, fruits, grains, spices, and organic
@@ -285,7 +280,53 @@ export default function ConsumerDashboardPage() {
             </div>
             <div className="mt-5">
               <Link to="/consumer/marketplace" className="btn-primary">
-                Browse Marketplace
+                {t('dash.browseMarketplace')}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </article>
+
+          <article className="surface-card flex flex-col justify-between border-farm-200 bg-white p-5">
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-farm-100 text-farm-700">
+                  <Handshake className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="badge-success">Live</span>
+              </div>
+              <h3 className="mt-4 text-base font-semibold text-stone-900">
+                {t('nav.myNegotiations')}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
+                Submit price offers, review farmer counteroffers, and track agreed deals.
+              </p>
+            </div>
+            <div className="mt-5">
+              <Link to="/consumer/negotiations" className="btn-secondary">
+                {t('dash.viewNegotiations')}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </article>
+
+          <article className="surface-card flex flex-col justify-between border-farm-200 bg-white p-5">
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-farm-100 text-farm-700">
+                  <ClipboardList className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="badge-success">Live</span>
+              </div>
+              <h3 className="mt-4 text-base font-semibold text-stone-900">
+                {t('nav.myOrders')}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
+                Track active purchases, delivery progress, confirmations, and past order history.
+              </p>
+            </div>
+            <div className="mt-5">
+              <Link to="/consumer/orders" className="btn-primary">
+                {t('dash.viewOrders')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>

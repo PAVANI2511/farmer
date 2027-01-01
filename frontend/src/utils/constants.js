@@ -1,7 +1,7 @@
 export const APP_INFO = {
   title: 'AI-Powered Multilingual Farmer-to-Consumer Marketplace',
   shortTitle: 'Farmer Marketplace',
-  phase: 'Phase 5 — Consumer Marketplace',
+  phase: 'Phase 8 — Multilingual AI Translation',
   tagline:
     'Connecting farmers directly with consumers through a transparent, multilingual agricultural marketplace.',
 };

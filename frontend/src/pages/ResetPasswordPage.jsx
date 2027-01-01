@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import LoadingSpinner from '../components/LoadingSpinner';
 import PasswordInput from '../components/PasswordInput';
 import AuthLayout from '../layouts/AuthLayout';
+import { useLanguage } from '../context/LanguageContext';
 import {
   confirmPasswordReset,
   parseApiErrors,
@@ -13,6 +14,7 @@ import {
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const uid = searchParams.get('uid') || '';
   const token = searchParams.get('token') || '';
 
@@ -78,14 +80,14 @@ export default function ResetPasswordPage() {
   const validate = () => {
     const errors = {};
     if (!formData.new_password) {
-      errors.new_password = 'New password is required.';
+      errors.new_password = t('val.passwordRequired');
     } else if (formData.new_password.length < 8) {
-      errors.new_password = 'Password must be at least 8 characters long.';
+      errors.new_password = t('val.passwordMin');
     }
     if (!formData.confirm_password) {
-      errors.confirm_password = 'Please confirm your new password.';
+      errors.confirm_password = t('val.confirmRequired');
     } else if (formData.new_password !== formData.confirm_password) {
-      errors.confirm_password = 'New password and confirm password do not match.';
+      errors.confirm_password = t('val.passwordMismatch');
     }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -135,21 +137,21 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthLayout
-      title="Reset your password"
-      subtitle="Choose a strong new password for your Farmer Marketplace account."
+      title={t('auth.resetTitle')}
+      subtitle={t('auth.resetSubtitle')}
       footer={
         <Link
           to="/login"
           className="inline-flex items-center gap-1.5 font-semibold text-farm-700 transition hover:text-farm-800 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to Log In
+          {t('auth.backToLogin')}
         </Link>
       }
     >
       {checkingLink ? (
         <div className="py-8">
-          <LoadingSpinner label="Verifying reset link..." />
+          <LoadingSpinner label={t('auth.verifyingLink')} />
         </div>
       ) : !linkValid ? (
         <div className="space-y-4">
@@ -162,13 +164,13 @@ export default function ResetPasswordPage() {
               aria-hidden="true"
             />
             <div>
-              <p className="font-semibold">Reset link unavailable</p>
+              <p className="font-semibold">{t('auth.resetUnavailable')}</p>
               <p className="mt-1 leading-relaxed">{linkError}</p>
             </div>
           </div>
 
           <Link to="/forgot-password" className="btn-primary w-full py-3">
-            Request New Reset Link
+            {t('auth.requestNewLink')}
           </Link>
         </div>
       ) : (
@@ -189,10 +191,10 @@ export default function ResetPasswordPage() {
           <PasswordInput
             id="reset-new-password"
             name="new_password"
-            label="New password"
-            placeholder="Create a strong new password"
+            label={t('auth.newPassword')}
+            placeholder={t('auth.newPasswordPlaceholder')}
             autoComplete="new-password"
-            helperText="At least 8 characters; avoid common words or all numbers."
+            helperText={t('auth.passwordHelp')}
             required
             disabled={submitting}
             value={formData.new_password}
@@ -203,8 +205,8 @@ export default function ResetPasswordPage() {
           <PasswordInput
             id="reset-confirm-password"
             name="confirm_password"
-            label="Confirm password"
-            placeholder="Re-enter your new password"
+            label={t('auth.confirmPassword')}
+            placeholder={t('auth.confirmPasswordPlaceholder')}
             autoComplete="new-password"
             required
             disabled={submitting}
@@ -221,12 +223,12 @@ export default function ResetPasswordPage() {
             {submitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Updating Password...
+                {t('auth.updatingPassword')}
               </>
             ) : (
               <>
                 <KeyRound className="h-4 w-4" aria-hidden="true" />
-                Reset Password
+                {t('auth.resetBtn')}
               </>
             )}
           </button>

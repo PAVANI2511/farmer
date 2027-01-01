@@ -74,6 +74,8 @@ class Product(models.Model):
     harvest_date = models.DateField(null=True, blank=True)
     is_organic = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
+    is_negotiable = models.BooleanField(default=True)
+    source_language = models.CharField(max_length=10, default='en-IN')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

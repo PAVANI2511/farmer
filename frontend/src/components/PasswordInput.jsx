@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Eye, EyeOff, Lock } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function PasswordInput({
   id,
@@ -15,6 +16,7 @@ export default function PasswordInput({
   disabled = false,
 }) {
   const [visible, setVisible] = useState(false);
+  const { t } = useLanguage();
   const errorId = `${id}-error`;
   const helperId = `${id}-helper`;
 
@@ -53,9 +55,9 @@ export default function PasswordInput({
           type="button"
           onClick={() => setVisible((prev) => !prev)}
           disabled={disabled}
-          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-label={visible ? t('auth.hidePassword') : t('auth.showPassword')}
           aria-pressed={visible}
-          className="absolute inset-y-0 right-0 flex items-center rounded-r-xl px-3 text-stone-500 transition hover:text-farm-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-farm-500 disabled:opacity-50"
+          className="absolute inset-y-0 end-0 flex items-center rounded-e-xl px-3 text-stone-500 transition hover:text-farm-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-farm-500 disabled:opacity-50"
         >
           {visible ? (
             <EyeOff className="h-4 w-4" aria-hidden="true" />

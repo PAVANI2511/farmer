@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
-import { AlertCircle, Leaf, Loader2, Save, X } from 'lucide-react';
+import { AlertCircle, Handshake, Leaf, Loader2, Save, X } from 'lucide-react';
 import FormInput from './FormInput';
 import FormSelect from './FormSelect';
 import FormTextarea from './FormTextarea';
 import ProductImagePicker from './ProductImagePicker';
+import { SUPPORTED_LANGUAGES } from '../i18n/languages';
+import { useLanguage } from '../context/LanguageContext';
 import { parseApiErrors } from '../services/authService';
 
 export default function ProductForm({
@@ -14,6 +16,7 @@ export default function ProductForm({
   onSubmit,
   onCancel,
 }) {
+  const { language, t } = useLanguage();
   const [formData, setFormData] = useState({
     name: initialProduct?.name || '',
     category: initialProduct?.category ? String(initialProduct.category) : '',
@@ -28,6 +31,8 @@ export default function ProductForm({
     harvest_date: initialProduct?.harvest_date || '',
     is_organic: Boolean(initialProduct?.is_organic),
     is_active: initialProduct ? Boolean(initialProduct.is_active) : true,
+    is_negotiable: initialProduct ? Boolean(initialProduct.is_negotiable) : true,
+    source_language: initialProduct?.source_language || language || 'en-IN',
   });
 
   const [selectedFile, setSelectedFile] = useState(null);
@@ -101,6 +106,8 @@ export default function ProductForm({
     payload.append('harvest_date', formData.harvest_date || '');
     payload.append('is_organic', String(Boolean(formData.is_organic)));
     payload.append('is_active', String(Boolean(formData.is_active)));
+    payload.append('is_negotiable', String(Boolean(formData.is_negotiable)));
+    payload.append('source_language', formData.source_language || 'en-IN');
 
     if (selectedFile) {
       payload.append('image', selectedFile);
@@ -251,6 +258,19 @@ export default function ProductForm({
             onChange={handleChange}
             error={fieldErrors.harvest_date}
           />
+          <FormSelect
+            id="product-source-language"
+            name="source_language"
+            label={t('product.sourceLanguage')}
+            disabled={submitting}
+            value={formData.source_language}
+            onChange={handleChange}
+            options={SUPPORTED_LANGUAGES.map((l) => ({
+              value: l.code,
+              label: `${l.name} (${l.native_name})`,
+            }))}
+            error={fieldErrors.source_language}
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
@@ -290,6 +310,51 @@ export default function ProductForm({
               </p>
             </div>
           </label>
+        </div>
+
+        {/* Accessible Price Negotiation Toggle Switch */}
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-farm-200/80 bg-cream-50/80 p-4">
+          <div className="min-w-0">
+            <label
+              htmlFor="product-negotiable-toggle"
+              className="flex items-center gap-1.5 text-sm font-semibold text-stone-900"
+            >
+              <Handshake className="h-4 w-4 shrink-0 text-farm-700" aria-hidden="true" />
+              Allow Price Negotiation
+            </label>
+            <p className="mt-0.5 text-xs text-stone-600">
+              Allow consumers to submit price offers for this product.
+            </p>
+            {fieldErrors.is_negotiable && (
+              <p className="mt-1 text-xs font-medium text-red-600">
+                {fieldErrors.is_negotiable}
+              </p>
+            )}
+          </div>
+
+          <button
+            id="product-negotiable-toggle"
+            type="button"
+            role="switch"
+            aria-checked={Boolean(formData.is_negotiable)}
+            aria-label="Allow Price Negotiation"
+            disabled={submitting}
+            onClick={() => {
+              setFormData((prev) => ({ ...prev, is_negotiable: !prev.is_negotiable }));
+              if (fieldErrors.is_negotiable) {
+                setFieldErrors((prev) => ({ ...prev, is_negotiable: '' }));
+              }
+            }}
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-farm-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+              formData.is_negotiable ? 'bg-farm-700' : 'bg-stone-300'
+            }`}
+          >
+            <span
+              className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-xs transition-transform ${
+                formData.is_negotiable ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            />
+          </button>
         </div>
       </div>
 

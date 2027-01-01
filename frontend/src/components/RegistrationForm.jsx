@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import FormInput from './FormInput';
 import PasswordInput from './PasswordInput';
+import { useLanguage } from '../context/LanguageContext';
 import { parseApiErrors } from '../services/authService';
 import { ROLES } from '../utils/constants';
 
@@ -45,6 +46,7 @@ export default function RegistrationForm({ onSubmit }) {
   const [generalError, setGeneralError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
+  const { t } = useLanguage();
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -73,38 +75,37 @@ export default function RegistrationForm({ onSubmit }) {
     const mobile = formData.mobile_number.trim();
 
     if (!name) {
-      errors.full_name = 'Full name is required.';
+      errors.full_name = t('val.nameRequired');
     } else if (name.length < 2) {
-      errors.full_name = 'Full name must be at least 2 characters long.';
+      errors.full_name = t('val.nameMin');
     }
 
     if (!email) {
-      errors.email = 'Email address is required.';
+      errors.email = t('val.emailRequired');
     } else if (!EMAIL_REGEX.test(email)) {
-      errors.email = 'Enter a valid email address.';
+      errors.email = t('val.emailInvalid');
     }
 
     if (!mobile) {
-      errors.mobile_number = 'Mobile number is required.';
+      errors.mobile_number = t('val.mobileRequired');
     } else if (!INDIAN_MOBILE_REGEX.test(mobile)) {
-      errors.mobile_number =
-        'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.';
+      errors.mobile_number = t('val.mobileInvalid');
     }
 
     if (![ROLES.FARMER, ROLES.CONSUMER].includes(formData.role)) {
-      errors.role = 'Please select Farmer or Consumer.';
+      errors.role = t('val.roleRequired');
     }
 
     if (!formData.password) {
-      errors.password = 'Password is required.';
+      errors.password = t('val.passwordRequired');
     } else if (formData.password.length < 8) {
-      errors.password = 'Password must be at least 8 characters long.';
+      errors.password = t('val.passwordMin');
     }
 
     if (!formData.confirm_password) {
-      errors.confirm_password = 'Please confirm your password.';
+      errors.confirm_password = t('val.confirmRequired');
     } else if (formData.password !== formData.confirm_password) {
-      errors.confirm_password = 'Password and confirm password do not match.';
+      errors.confirm_password = t('val.passwordMismatch');
     }
 
     setFieldErrors(errors);
@@ -154,22 +155,24 @@ export default function RegistrationForm({ onSubmit }) {
       {/* Role Selection Cards */}
       <fieldset disabled={submitting}>
         <legend className="form-label">
-          I am joining as a
-          <span className="ml-0.5 text-red-600" aria-hidden="true">
+          {t('auth.joiningAs')}
+          <span className="ms-0.5 text-red-600" aria-hidden="true">
             *
           </span>
         </legend>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {ROLE_OPTIONS.map(({ value, title, description, Icon }) => {
+          {ROLE_OPTIONS.map(({ value, Icon }) => {
             const selected = formData.role === value;
+            const roleTitle = value === ROLES.FARMER ? t('auth.roleFarmer') : t('auth.roleConsumer');
+            const roleDesc = value === ROLES.FARMER ? t('auth.roleFarmerDesc') : t('auth.roleConsumerDesc');
             return (
               <button
                 key={value}
                 type="button"
                 onClick={() => handleRoleSelect(value)}
                 aria-pressed={selected}
-                className={`flex flex-col items-start rounded-xl border-2 p-3.5 text-left transition focus:outline-none focus:ring-2 focus:ring-farm-500 focus:ring-offset-1 ${
+                className={`flex flex-col items-start rounded-xl border-2 p-3.5 text-start transition focus:outline-none focus:ring-2 focus:ring-farm-500 focus:ring-offset-1 ${
                   selected
                     ? 'border-farm-600 bg-farm-50 text-farm-950 shadow-xs'
                     : 'border-stone-200 bg-white text-stone-700 hover:border-farm-300 hover:bg-cream-50'
@@ -184,9 +187,9 @@ export default function RegistrationForm({ onSubmit }) {
                 >
                   <Icon className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
-                <span className="mt-2.5 text-sm font-semibold">{title}</span>
+                <span className="mt-2.5 text-sm font-semibold">{roleTitle}</span>
                 <span className="mt-0.5 text-xs leading-snug text-stone-500">
-                  {description}
+                  {roleDesc}
                 </span>
               </button>
             );
@@ -204,8 +207,8 @@ export default function RegistrationForm({ onSubmit }) {
         id="register-full-name"
         name="full_name"
         type="text"
-        label="Full name"
-        placeholder="e.g. Ramesh Kumar"
+        label={t('auth.fullName')}
+        placeholder={t('auth.fullNamePlaceholder')}
         autoComplete="name"
         icon={User}
         required
@@ -219,8 +222,8 @@ export default function RegistrationForm({ onSubmit }) {
         id="register-email"
         name="email"
         type="email"
-        label="Email address"
-        placeholder="you@example.com"
+        label={t('auth.email')}
+        placeholder={t('auth.emailPlaceholder')}
         autoComplete="email"
         icon={Mail}
         required
@@ -236,11 +239,11 @@ export default function RegistrationForm({ onSubmit }) {
         type="tel"
         inputMode="numeric"
         maxLength={10}
-        label="Mobile number"
-        placeholder="10-digit Indian mobile number"
+        label={t('auth.mobile')}
+        placeholder={t('auth.mobilePlaceholder')}
         autoComplete="tel"
         icon={Phone}
-        helperText="Example: 9876543210 (digits only, starts with 6–9)"
+        helperText={t('auth.mobileHelp')}
         required
         disabled={submitting}
         value={formData.mobile_number}
@@ -251,10 +254,10 @@ export default function RegistrationForm({ onSubmit }) {
       <PasswordInput
         id="register-password"
         name="password"
-        label="Password"
-        placeholder="Create a strong password"
+        label={t('auth.password')}
+        placeholder={t('auth.createPasswordPlaceholder')}
         autoComplete="new-password"
-        helperText="At least 8 characters; avoid common words or all numbers."
+        helperText={t('auth.passwordHelp')}
         required
         disabled={submitting}
         value={formData.password}
@@ -265,8 +268,8 @@ export default function RegistrationForm({ onSubmit }) {
       <PasswordInput
         id="register-confirm-password"
         name="confirm_password"
-        label="Confirm password"
-        placeholder="Re-enter your password"
+        label={t('auth.confirmPassword')}
+        placeholder={t('auth.confirmPasswordPlaceholder')}
         autoComplete="new-password"
         required
         disabled={submitting}
@@ -283,12 +286,12 @@ export default function RegistrationForm({ onSubmit }) {
         {submitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Creating account...
+            {t('auth.creatingAccount')}
           </>
         ) : (
           <>
             <UserPlus className="h-4 w-4" aria-hidden="true" />
-            Create Account
+            {t('auth.createAccountBtn')}
           </>
         )}
       </button>

@@ -231,6 +231,9 @@ export default function FarmerProductDetailsPage() {
                 )}
                 {outOfStock && <span className="badge-error">Out of Stock</span>}
                 {lowStock && <span className="badge-warning">Low Stock</span>}
+                <span className={product.is_negotiable === false ? 'badge-neutral' : 'inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 ring-1 ring-blue-200'}>
+                  {product.is_negotiable === false ? 'Fixed Price' : 'Negotiable'}
+                </span>
               </div>
 
               <h1 className="mt-4 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">

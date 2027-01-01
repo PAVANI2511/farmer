@@ -1,6 +1,7 @@
 import { Leaf, ShieldCheck, Sprout, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { APP_INFO } from '../utils/constants';
+import LanguageSelector from '../components/LanguageSelector';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function AuthLayout({
   title,
@@ -8,6 +9,7 @@ export default function AuthLayout({
   children,
   footer,
 }) {
+  const { t } = useLanguage();
   return (
     <div className="grid min-h-screen grid-cols-1 bg-cream-50 lg:grid-cols-12">
       {/* Left Decorative Agricultural Panel */}
@@ -41,10 +43,10 @@ export default function AuthLayout({
             </span>
             <div className="leading-tight">
               <p className="text-base font-bold tracking-tight">
-                {APP_INFO.shortTitle}
+                {t('brand.title')}
               </p>
               <p className="text-xs text-farm-200">
-                Direct Farm-to-Consumer Network
+                {t('brand.tagline')}
               </p>
             </div>
           </Link>
@@ -52,15 +54,13 @@ export default function AuthLayout({
           <div className="mt-14 max-w-md">
             <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-farm-100 ring-1 ring-white/20">
               <Leaf className="h-3.5 w-3.5" aria-hidden="true" />
-              Fresh Harvest. Fair Prices.
+              {t('auth.asideBadge')}
             </p>
             <h2 className="mt-5 text-3xl font-bold leading-tight tracking-tight xl:text-4xl">
-              Empowering farmers &amp; connecting communities directly.
+              {t('auth.asideTitle')}
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-farm-100/90">
-              A transparent, multilingual agricultural marketplace built to help
-              farmers keep fair margins while bringing farm-fresh produce closer
-              to every household.
+              {t('auth.asideDesc')}
             </p>
           </div>
         </div>
@@ -70,20 +70,20 @@ export default function AuthLayout({
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
               <ShieldCheck className="h-4 w-4 text-farm-200" aria-hidden="true" />
             </span>
-            <span>Secure JWT authentication with role-based protection</span>
+            <span>{t('auth.asideBullet1')}</span>
           </li>
           <li className="flex items-center gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
               <Users className="h-4 w-4 text-farm-200" aria-hidden="true" />
             </span>
-            <span>Dedicated workspaces for Farmers and Consumers</span>
+            <span>{t('auth.asideBullet2')}</span>
           </li>
         </ul>
       </aside>
 
       {/* Right Authentication Form Panel */}
       <main className="flex flex-col justify-between px-4 py-8 sm:px-8 lg:col-span-7 lg:px-14 lg:py-10">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-farm-900 lg:invisible"
@@ -92,16 +92,19 @@ export default function AuthLayout({
               <Sprout className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="text-sm font-bold tracking-tight">
-              {APP_INFO.shortTitle}
+              {t('brand.title')}
             </span>
           </Link>
 
-          <Link
-            to="/system-status"
-            className="text-xs font-medium text-stone-500 transition hover:text-farm-700"
-          >
-            System Status
-          </Link>
+          <div className="flex items-center gap-3">
+            <LanguageSelector variant="compact" />
+            <Link
+              to="/system-status"
+              className="hidden text-xs font-medium text-stone-500 transition hover:text-farm-700 sm:inline"
+            >
+              {t('nav.systemStatus')}
+            </Link>
+          </div>
         </div>
 
         <div className="mx-auto my-8 w-full max-w-md">
@@ -124,7 +127,7 @@ export default function AuthLayout({
         </div>
 
         <p className="text-center text-xs text-stone-400">
-          {APP_INFO.title}
+          {t('brand.fullTitle')}
         </p>
       </main>
     </div>

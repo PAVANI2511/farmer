@@ -3,10 +3,12 @@ import AuthLayout from '../layouts/AuthLayout';
 import LoadingSpinner from '../components/LoadingSpinner';
 import LoginForm from '../components/LoginForm';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { getDashboardPathForRole } from '../utils/constants';
 
 export default function LoginPage() {
   const { user, isAuthenticated, loading, login, sessionMessage } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -39,16 +41,16 @@ export default function LoginPage() {
 
   return (
     <AuthLayout
-      title="Welcome back"
-      subtitle="Sign in with your Farmer or Consumer account to continue."
+      title={t('auth.loginTitle')}
+      subtitle={t('auth.loginSubtitle')}
       footer={
         <>
-          Don&apos;t have an account?{' '}
+          {t('auth.noAccount')}{' '}
           <Link
             to="/register"
             className="font-semibold text-farm-700 transition hover:text-farm-800 hover:underline"
           >
-            Create an account
+            {t('auth.createAccountLink')}
           </Link>
         </>
       }

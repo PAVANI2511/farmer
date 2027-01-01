@@ -218,6 +218,9 @@ export default function FarmerMyProductsPage() {
                     {lowStock && (
                       <span className="badge-warning">Low Stock</span>
                     )}
+                    {product.is_negotiable === false && (
+                      <span className="badge-neutral">Fixed Price</span>
+                    )}
                   </div>
                 </div>
 

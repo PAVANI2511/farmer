@@ -23,9 +23,10 @@ class ProductAdmin(admin.ModelAdmin):
         'unit',
         'is_organic',
         'is_active',
+        'is_negotiable',
         'created_at',
     )
-    list_filter = ('category', 'unit', 'is_organic', 'is_active', 'created_at')
+    list_filter = ('category', 'unit', 'is_organic', 'is_active', 'is_negotiable', 'created_at')
     search_fields = ('name', 'description', 'farmer__email')
     readonly_fields = ('created_at', 'updated_at')
 

@@ -14,10 +14,17 @@ import FarmerMyProductsPage from './pages/FarmerMyProductsPage';
 import FarmerAddProductPage from './pages/FarmerAddProductPage';
 import FarmerEditProductPage from './pages/FarmerEditProductPage';
 import FarmerProductDetailsPage from './pages/FarmerProductDetailsPage';
+import FarmerNegotiationsPage from './pages/FarmerNegotiationsPage';
+import FarmerOrdersPage from './pages/FarmerOrdersPage';
 import ConsumerDashboardPage from './pages/ConsumerDashboardPage';
 import ConsumerMarketplacePage from './pages/ConsumerMarketplacePage';
 import ConsumerProductDetailsPage from './pages/ConsumerProductDetailsPage';
+import ConsumerNegotiationsPage from './pages/ConsumerNegotiationsPage';
+import ConsumerOrdersPage from './pages/ConsumerOrdersPage';
 import ConsumerProfilePage from './pages/ConsumerProfilePage';
+import NegotiationDetailPage from './pages/NegotiationDetailPage';
+import OrderDetailPage from './pages/OrderDetailPage';
+import OrderConfirmationPage from './pages/OrderConfirmationPage';
 import UnauthorizedPage from './pages/UnauthorizedPage';
 import HomePage from './pages/HomePage';
 import { ROLES } from './utils/constants';
@@ -56,6 +63,11 @@ export default function App() {
             <Route path="/farmer/products/new" element={<FarmerAddProductPage />} />
             <Route path="/farmer/products/:id" element={<FarmerProductDetailsPage />} />
             <Route path="/farmer/products/:id/edit" element={<FarmerEditProductPage />} />
+            <Route path="/farmer/negotiations" element={<FarmerNegotiationsPage />} />
+            <Route path="/farmer/negotiations/:id" element={<NegotiationDetailPage />} />
+            <Route path="/farmer/orders" element={<FarmerOrdersPage />} />
+            <Route path="/farmer/orders/:id" element={<OrderDetailPage />} />
+            <Route path="/farmer/orders/:id/confirmation" element={<OrderConfirmationPage />} />
           </Route>
 
           {/* Consumer-protected routes */}
@@ -72,6 +84,17 @@ export default function App() {
               path="/consumer/marketplace/:id"
               element={<ConsumerProductDetailsPage />}
             />
+            <Route
+              path="/consumer/negotiations"
+              element={<ConsumerNegotiationsPage />}
+            />
+            <Route
+              path="/consumer/negotiations/:id"
+              element={<NegotiationDetailPage />}
+            />
+            <Route path="/consumer/orders" element={<ConsumerOrdersPage />} />
+            <Route path="/consumer/orders/:id" element={<OrderDetailPage />} />
+            <Route path="/consumer/orders/:id/confirmation" element={<OrderConfirmationPage />} />
             <Route path="/consumer/profile" element={<ConsumerProfilePage />} />
           </Route>
 

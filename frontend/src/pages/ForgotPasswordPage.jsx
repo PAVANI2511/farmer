@@ -3,6 +3,7 @@ import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Mail, Send } from 'lucid
 import { Link } from 'react-router-dom';
 import FormInput from '../components/FormInput';
 import AuthLayout from '../layouts/AuthLayout';
+import { useLanguage } from '../context/LanguageContext';
 import { parseApiErrors, requestPasswordReset } from '../services/authService';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,6 +15,7 @@ export default function ForgotPasswordPage() {
   const [confirmation, setConfirmation] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
+  const { t } = useLanguage();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -23,11 +25,11 @@ export default function ForgotPasswordPage() {
 
     const cleaned = email.trim().toLowerCase();
     if (!cleaned) {
-      setEmailError('Email address is required.');
+      setEmailError(t('val.emailRequired'));
       return;
     }
     if (!EMAIL_REGEX.test(cleaned)) {
-      setEmailError('Enter a valid email address.');
+      setEmailError(t('val.emailInvalid'));
       return;
     }
 
@@ -51,8 +53,8 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthLayout
-      title="Forgot password?"
-      subtitle="Enter your registered email address and we'll send you a secure, single-use reset link."
+      title={t('auth.forgotTitle')}
+      subtitle={t('auth.forgotSubtitle')}
       footer={
         confirmation ? null : (
           <Link
@@ -60,7 +62,7 @@ export default function ForgotPasswordPage() {
             className="inline-flex items-center gap-1.5 font-semibold text-farm-700 transition hover:text-farm-800 hover:underline"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back to Log In
+            {t('auth.backToLogin')}
           </Link>
         )
       }
@@ -76,17 +78,17 @@ export default function ForgotPasswordPage() {
               aria-hidden="true"
             />
             <div>
-              <p className="font-semibold">Check your email</p>
+              <p className="font-semibold">{t('auth.checkEmail')}</p>
               <p className="mt-1 leading-relaxed text-farm-800">{confirmation}</p>
             </div>
           </div>
 
           <p className="text-xs leading-relaxed text-stone-500">
-            Didn&apos;t receive the link? Wait a moment and check your spam or junk folder.
+            {t('auth.checkEmailSpam')}
           </p>
 
           <Link to="/login" className="btn-primary w-full py-3">
-            Return to Log In
+            {t('auth.returnToLogin')}
           </Link>
         </div>
       ) : (
@@ -108,8 +110,8 @@ export default function ForgotPasswordPage() {
             id="forgot-email"
             name="email"
             type="email"
-            label="Email address"
-            placeholder="you@example.com"
+            label={t('auth.email')}
+            placeholder={t('auth.emailPlaceholder')}
             autoComplete="email"
             icon={Mail}
             required
@@ -131,12 +133,12 @@ export default function ForgotPasswordPage() {
             {submitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Sending Reset Link...
+                {t('auth.sendingResetLink')}
               </>
             ) : (
               <>
                 <Send className="h-4 w-4" aria-hidden="true" />
-                Send Reset Link
+                {t('auth.sendResetLink')}
               </>
             )}
           </button>

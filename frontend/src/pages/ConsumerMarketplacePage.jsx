@@ -14,6 +14,7 @@ import { useSearchParams } from 'react-router-dom';
 import LoadingSpinner from '../components/LoadingSpinner';
 import MarketplacePagination from '../components/MarketplacePagination';
 import MarketplaceProductCard from '../components/MarketplaceProductCard';
+import { useLanguage } from '../context/LanguageContext';
 import { parseApiErrors } from '../services/authService';
 import { fetchMarketplaceProducts } from '../services/marketplaceService';
 import { fetchCategories } from '../services/productService';
@@ -31,6 +32,7 @@ const DEFAULT_PAGE_SIZE = 9;
 
 export default function ConsumerMarketplacePage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { t } = useLanguage();
 
   const appliedQ = searchParams.get('q') || '';
   const appliedCategory = searchParams.get('category') || '';
@@ -211,11 +213,10 @@ export default function ConsumerMarketplacePage() {
           Direct Farm-to-Consumer Marketplace
         </span>
         <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-          Fresh Farm Produce
+          {t('marketplace.title')}
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm text-farm-100">
-          Browse verified in-stock fruits, vegetables, grains, spices, and dairy
-          listed directly by local farmers.
+          {t('marketplace.subtitle')}
         </p>
 
         {/* Search Bar */}
@@ -235,7 +236,7 @@ export default function ConsumerMarketplacePage() {
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search by product name, category, description, or farmer..."
+              placeholder={t('marketplace.searchPlaceholder')}
               aria-label="Search products"
               className="w-full rounded-xl border border-white/20 bg-white py-2.5 pl-10 pr-10 text-sm text-stone-900 placeholder:text-stone-400 shadow-sm focus:border-farm-300 focus:outline-none focus:ring-2 focus:ring-farm-300/60"
             />
@@ -255,7 +256,7 @@ export default function ConsumerMarketplacePage() {
             className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-farm-900 shadow-sm transition hover:bg-farm-50"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
-            Search
+            {t('common.search')}
           </button>
         </form>
       </section>

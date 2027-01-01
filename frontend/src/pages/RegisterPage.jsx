@@ -3,10 +3,12 @@ import AuthLayout from '../layouts/AuthLayout';
 import LoadingSpinner from '../components/LoadingSpinner';
 import RegistrationForm from '../components/RegistrationForm';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { getDashboardPathForRole } from '../utils/constants';
 
 export default function RegisterPage() {
   const { user, isAuthenticated, loading, register } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   if (loading) {
@@ -24,16 +26,16 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout
-      title="Create an account"
-      subtitle="Join the direct agricultural marketplace as a Farmer or Consumer."
+      title={t('auth.registerTitle')}
+      subtitle={t('auth.registerSubtitle')}
       footer={
         <>
-          Already have an account?{' '}
+          {t('auth.haveAccount')}{' '}
           <Link
             to="/login"
             className="font-semibold text-farm-700 transition hover:text-farm-800 hover:underline"
           >
-            Log in
+            {t('auth.loginLink')}
           </Link>
         </>
       }

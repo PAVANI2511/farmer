@@ -62,6 +62,9 @@ INSTALLED_APPS = [
     'core',
     'accounts',
     'products',
+    'negotiations',
+    'orders',
+    'translations',
 ]
 
 MIDDLEWARE = [
@@ -132,6 +135,7 @@ REST_FRAMEWORK = {
         'auth_logout': os.getenv('THROTTLE_AUTH_LOGOUT', '20/min'),
         'auth_password_reset': os.getenv('THROTTLE_AUTH_PASSWORD_RESET', '5/min'),
         'auth_password_reset_confirm': os.getenv('THROTTLE_AUTH_PASSWORD_RESET_CONFIRM', '10/min'),
+        'translation_translate': os.getenv('THROTTLE_TRANSLATION_TRANSLATE', '60/min'),
     },
 }
 
@@ -165,6 +169,15 @@ FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
 
 # Password reset token expiration (seconds; default 30 minutes = 1800s)
 PASSWORD_RESET_TIMEOUT = int(os.getenv('PASSWORD_RESET_TIMEOUT_SECONDS', '1800'))
+
+# Negotiation offer expiration window (hours; default 48 hours)
+NEGOTIATION_EXPIRY_HOURS = int(os.getenv('NEGOTIATION_EXPIRY_HOURS', '48'))
+
+# Sarvam AI Text Translation Configuration (never expose SARVAM_API_KEY to clients)
+SARVAM_API_KEY = os.getenv('SARVAM_API_KEY', '').strip()
+SARVAM_TRANSLATE_MODEL = os.getenv('SARVAM_TRANSLATE_MODEL', 'sarvam-translate:v1').strip()
+SARVAM_TRANSLATE_MODE = os.getenv('SARVAM_TRANSLATE_MODE', 'formal').strip()
+SARVAM_TRANSLATE_TIMEOUT = float(os.getenv('SARVAM_TRANSLATE_TIMEOUT', '15'))
 
 # CORS & CSRF settings for local React development server
 CORS_ALLOWED_ORIGINS = get_env_list(

@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, Loader2, LogIn, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import FormInput from './FormInput';
 import PasswordInput from './PasswordInput';
+import { useLanguage } from '../context/LanguageContext';
 import { parseApiErrors } from '../services/authService';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -21,6 +22,7 @@ export default function LoginForm({
   const [generalError, setGeneralError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
+  const { t } = useLanguage();
 
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target;
@@ -38,12 +40,12 @@ export default function LoginForm({
     const errors = {};
     const email = formData.email.trim();
     if (!email) {
-      errors.email = 'Email address is required.';
+      errors.email = t('val.emailRequired');
     } else if (!EMAIL_REGEX.test(email)) {
-      errors.email = 'Enter a valid email address.';
+      errors.email = t('val.emailInvalid');
     }
     if (!formData.password) {
-      errors.password = 'Password is required.';
+      errors.password = t('val.passwordRequired');
     }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -116,8 +118,8 @@ export default function LoginForm({
         id="login-email"
         name="email"
         type="email"
-        label="Email address"
-        placeholder="you@example.com"
+        label={t('auth.email')}
+        placeholder={t('auth.emailPlaceholder')}
         autoComplete="email"
         icon={Mail}
         required
@@ -130,8 +132,8 @@ export default function LoginForm({
       <PasswordInput
         id="login-password"
         name="password"
-        label="Password"
-        placeholder="Enter your password"
+        label={t('auth.password')}
+        placeholder={t('auth.passwordPlaceholder')}
         autoComplete="current-password"
         required
         disabled={submitting}
@@ -155,14 +157,14 @@ export default function LoginForm({
             disabled={submitting}
             className="h-4 w-4 rounded border-stone-300 text-farm-700 focus:ring-2 focus:ring-farm-500"
           />
-          <span>Remember me</span>
+          <span>{t('auth.rememberMe')}</span>
         </label>
 
         <Link
           to="/forgot-password"
           className="text-sm font-semibold text-farm-700 transition hover:text-farm-800 hover:underline focus:outline-none focus:ring-2 focus:ring-farm-500 focus:ring-offset-1 rounded"
         >
-          Forgot Password?
+          {t('auth.forgotPassword')}
         </Link>
       </div>
 
@@ -174,12 +176,12 @@ export default function LoginForm({
         {submitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Signing in...
+            {t('auth.signingIn')}
           </>
         ) : (
           <>
             <LogIn className="h-4 w-4" aria-hidden="true" />
-            Log In
+            {t('nav.login')}
           </>
         )}
       </button>

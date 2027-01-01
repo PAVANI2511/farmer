@@ -12,7 +12,7 @@ export default function LoadingSpinner({
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-col items-center justify-center gap-3 text-farm-800"
+      className="flex flex-col items-center justify-center gap-3 px-4 text-center text-farm-800"
     >
       <Loader2 className={`${sizeClass} animate-spin text-farm-700`} aria-hidden="true" />
       {label && <p className="text-sm font-medium text-stone-600">{label}</p>}

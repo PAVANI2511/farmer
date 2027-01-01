@@ -5,6 +5,7 @@ from rest_framework import serializers
 
 from .models import Category, Product
 from .validators import validate_and_inspect_product_image
+from translations.constants import normalize_to_sarvam_code
 
 PROTECTED_PRODUCT_FIELDS = {
     'id',
@@ -67,6 +68,8 @@ class ProductReadSerializer(serializers.ModelSerializer):
             'harvest_date',
             'is_organic',
             'is_active',
+            'is_negotiable',
+            'source_language',
             'in_stock',
             'created_at',
             'updated_at',
@@ -145,6 +148,8 @@ class ProductWriteSerializer(serializers.ModelSerializer):
     )
     is_organic = serializers.BooleanField(required=False, default=False)
     is_active = serializers.BooleanField(required=False, default=True)
+    is_negotiable = serializers.BooleanField(required=False, default=True)
+    source_language = serializers.CharField(max_length=12, required=False, default='en-IN')
     image = serializers.ImageField(required=False, allow_null=True, write_only=True)
     remove_image = serializers.BooleanField(required=False, default=False, write_only=True)
 
@@ -162,6 +167,8 @@ class ProductWriteSerializer(serializers.ModelSerializer):
             'harvest_date',
             'is_organic',
             'is_active',
+            'is_negotiable',
+            'source_language',
         )
 
     def validate_name(self, value):
@@ -187,6 +194,12 @@ class ProductWriteSerializer(serializers.ModelSerializer):
         if value < Decimal('0'):
             raise serializers.ValidationError('Available quantity cannot be negative.')
         return value
+
+    def validate_source_language(self, value):
+        code = normalize_to_sarvam_code(value)
+        if not code:
+            raise serializers.ValidationError('Unsupported source language code.')
+        return code
 
     def validate_image(self, value):
         if value is None:
@@ -214,6 +227,12 @@ class StockUpdateSerializer(serializers.Serializer):
         if value < Decimal('0'):
             raise serializers.ValidationError('Available quantity cannot be negative.')
         return value
+
+    def validate_source_language(self, value):
+        code = normalize_to_sarvam_code(value)
+        if not code:
+            raise serializers.ValidationError('Unsupported source language code.')
+        return code
 
 
 class ProductStatusSerializer(serializers.Serializer):
@@ -308,6 +327,8 @@ class ConsumerProductListSerializer(serializers.ModelSerializer):
             'unit_label',
             'is_organic',
             'is_active',
+            'is_negotiable',
+            'source_language',
             'in_stock',
             'farmer_name',
             'farmer_location',

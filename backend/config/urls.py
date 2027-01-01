@@ -9,6 +9,9 @@ urlpatterns = [
     path('api/auth/', include('accounts.urls')),
     path('api/profile/', include('accounts.profile_urls')),
     path('api/products/', include('products.urls')),
+    path('api/negotiations/', include('negotiations.urls')),
+    path('api/orders/', include('orders.urls')),
+    path('api/translations/', include('translations.urls')),
 ]
 
 if settings.DEBUG:

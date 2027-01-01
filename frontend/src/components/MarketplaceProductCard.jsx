@@ -1,14 +1,45 @@
+import { useEffect, useState } from 'react';
 import { ArrowRight, Leaf, MapPin, Package, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '../context/LanguageContext';
+import { normalizeLanguageCode } from '../i18n/languages';
+import { translateProduct } from '../services/translationService';
 
 export default function MarketplaceProductCard({ product }) {
+  const { language, t } = useLanguage();
+  const [translated, setTranslated] = useState(null);
+
+  const srcLang = normalizeLanguageCode(product.source_language || 'en-IN');
+  const needsTranslation = language !== srcLang;
+
+  useEffect(() => {
+    let active = true;
+    if (!needsTranslation) {
+      setTranslated(null);
+      return undefined;
+    }
+    translateProduct(product.id, language)
+      .then((res) => {
+        if (active && res?.translated) setTranslated(res.translated);
+      })
+      .catch(() => {
+        if (active) setTranslated(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [product.id, language, needsTranslation]);
+
+  const displayName = (needsTranslation && translated?.name) || product.name;
+  const displayCategory = (needsTranslation && translated?.category_name) || product.category_name;
+
   return (
     <article className="surface-card group flex flex-col overflow-hidden transition hover:border-farm-300 hover:shadow-md">
       <div className="relative flex h-48 items-center justify-center overflow-hidden bg-cream-100">
         {product.image_url ? (
           <img
             src={product.image_url}
-            alt={product.name}
+            alt={displayName}
             loading="lazy"
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           />
@@ -20,23 +51,26 @@ export default function MarketplaceProductCard({ product }) {
         )}
 
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          <span className="badge-success">Available</span>
+          <span className="badge-success">{t('common.available')}</span>
           {product.is_organic && (
             <span className="inline-flex items-center gap-1 rounded-full bg-farm-700 px-2.5 py-1 text-xs font-semibold text-white">
               <Leaf className="h-3 w-3" aria-hidden="true" />
-              Organic
+              {t('common.organic')}
             </span>
+          )}
+          {product.is_negotiable === false && (
+            <span className="badge-neutral">{t('common.fixedPrice')}</span>
           )}
         </div>
       </div>
 
       <div className="flex flex-1 flex-col p-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-farm-700">
-          {product.category_name}
+          {displayCategory}
         </p>
 
         <h2 className="mt-1 line-clamp-2 text-base font-bold text-stone-900">
-          {product.name}
+          {displayName}
         </h2>
 
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-stone-100 pt-3">
@@ -47,7 +81,7 @@ export default function MarketplaceProductCard({ product }) {
             </span>
           </p>
           <p className="text-xs font-medium text-stone-600">
-            {product.available_quantity} {product.unit_label} left
+            {product.available_quantity} {product.unit_label}
           </p>
         </div>
 
@@ -71,7 +105,7 @@ export default function MarketplaceProductCard({ product }) {
             to={`/consumer/marketplace/${product.id}`}
             className="btn-primary w-full justify-center py-2.5 text-sm"
           >
-            View Details
+            {t('common.viewDetails')}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
